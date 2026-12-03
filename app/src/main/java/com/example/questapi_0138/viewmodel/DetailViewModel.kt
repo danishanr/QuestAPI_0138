@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.questapi_0138.modeldata.DataSiswa
 import com.example.questapi_0138.repositori.RepositoryDataSiswa
 import com.example.questapi_0138.uicontroller.route.DestinasiDetail
@@ -17,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.InternalSerializationApi
 import retrofit2.HttpException
 import retrofit2.Response
+import java.io.IOException
 
 
 sealed interface StatusUIDetail {
@@ -37,12 +37,12 @@ class DetailViewModel(savedStateHandle: SavedStateHandle, private val repository
 
     fun getSatuSiswa(){
         viewModelScope.launch {
-            statusUIDetail = statusUIDetail.Loading
+            statusUIDetail = StatusUIDetail.Loading
             statusUIDetail = try {
                 StatusUIDetail.Success(satusiswa = repositoryDataSiswa.getSatuSiswa(idSiswa))
             }
 
-            catch(e: IDException){
+            catch(e: IOException){
                 StatusUIDetail.Error
             }
 
