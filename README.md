@@ -1,7 +1,7 @@
 ## Dokumentasi Tampilan & Operasi (Create dan Read)
 
 ### 1. Tampilan Awal
-Menampilkan halaman utama aplikasi (`QuestAPI_0138`) saat pertama kali dijalankan ketika daftar data siswa di database masih kosong, dilengkapi tombol tambah (`+`) di pojok kanan bawah.
+Menampilkan halaman utama aplikasi (`QuestAPI_0138`) saat pertama kali dijalankan ketika daftar data siswa di database masih kosong.
 
 <img width="358" height="672" alt="tampilan awal" src="https://github.com/user-attachments/assets/916226e4-c95f-4261-836c-b8704702b5a3" />
 
