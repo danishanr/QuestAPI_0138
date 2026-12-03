@@ -1,15 +1,19 @@
 package com.example.questapi_0138.view
 
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.questapi_0138.uicontroller.route.DestinasiDetail
 import com.example.questapi_0138.viewmodel.DetailSiswa
 import com.example.questapi_0138.viewmodel.DetailViewModel
 import com.example.questapi_0138.viewmodel.PenyediaViewModel
+import com.example.questapi_0138.viewmodel.StatusUIDetail
 
 @OptIn(ExperimentalMaterial3Api::class)
 
@@ -28,5 +32,37 @@ fun DetailSiswa(
                 navigateUp = navigateBack
             )
         },
-    )
+
+        floatingActionButton = {
+            val uiState = viewModel.statusUIDetail
+            FloatingActionButton(
+                onClick = {
+                    when(uiState) { is StatusUIDetail.Success->
+                    navigateToEditItem(uiSate.satusiswa.id) else ->{}}
+                },
+
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_large))
+            ) {
+                Icon(
+                    imageVactor = Icons.Default.Edit,
+                    contentDescription = stringResource(R.string.update),
+                )
+            }
+        }, modifier = Modifier
+    ) { innerPadding ->
+        val couroutineScope = rememberCoroutineScope()
+        BodyDetaildataSiswa(
+            statusUIDetail = viewModel.statusUIDetail,
+            onDelete = { coroutineScope.launch {
+                viewModel.hapusSatuSiswa()
+                navigateBack()
+            }},
+
+            modifier = Modifier
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+        )
+
+    }
 }
