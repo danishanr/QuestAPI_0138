@@ -1,27 +1,49 @@
 package com.example.questapi_0138.view
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.questapi_0138.R
+import com.example.questapi_0138.modeldata.DataSiswa
 import com.example.questapi_0138.uicontroller.route.DestinasiDetail
-import com.example.questapi_0138.viewmodel.DetailSiswa
 import com.example.questapi_0138.viewmodel.DetailViewModel
 import com.example.questapi_0138.viewmodel.PenyediaViewModel
 import com.example.questapi_0138.viewmodel.StatusUIDetail
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
-
 @Composable
-fun DetailSiswa(
+fun DetailSiswaScreen(
     navigateToEditItem: (Int) -> Unit,
     navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -31,37 +53,39 @@ fun DetailSiswa(
         topBar = {
             SiswaTopAppBar(
                 title = stringResource(DestinasiDetail.titleRes),
-                canavigateBack = true,
+                canNavigateBack = true,
                 navigateUp = navigateBack
             )
         },
-
         floatingActionButton = {
             val uiState = viewModel.statusUIDetail
             FloatingActionButton(
                 onClick = {
-                    when(uiState) { is StatusUIDetail.Success->
-                    navigateToEditItem(uiSate.satusiswa.id) else ->{}}
+                    when (uiState) {
+                        is StatusUIDetail.Success -> navigateToEditItem(uiState.satusiswa.id)
+                        else -> {}
+                    }
                 },
-
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_large))
             ) {
                 Icon(
-                    imageVactor = Icons.Default.Edit,
+                    imageVector = Icons.Default.Edit,
                     contentDescription = stringResource(R.string.update),
                 )
             }
-        }, modifier = Modifier
+        },
+        modifier = modifier
     ) { innerPadding ->
-        val couroutineScope = rememberCoroutineScope()
+        val coroutineScope = rememberCoroutineScope()
         BodyDetaildataSiswa(
             statusUIDetail = viewModel.statusUIDetail,
-            onDelete = { coroutineScope.launch {
-                viewModel.hapusSatuSiswa()
-                navigateBack()
-            }},
-
+            onDelete = {
+                coroutineScope.launch {
+                    viewModel.hapusSatuSiswa()
+                    navigateBack()
+                }
+            },
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
@@ -79,14 +103,15 @@ private fun BodyDetaildataSiswa(
         modifier = modifier.padding(dimensionResource(id = R.dimen.padding_medium)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_medium))
     ) {
-        var deleteConfirmationRequest by rememberSavable { mutableSateOf(false) }
-        when(statusUIDetail){
+        var deleteConfirmationRequired by rememberSaveable { mutableStateOf(false) }
+        when (statusUIDetail) {
             is StatusUIDetail.Success -> DetailDataSiswa(
                 siswa = statusUIDetail.satusiswa,
-                modifier = Modifier.fillMaxWidth())
+                modifier = Modifier.fillMaxWidth()
+            )
             else -> {}
         }
-        OutlineButton(
+        OutlinedButton(
             onClick = { deleteConfirmationRequired = true },
             shape = MaterialTheme.shapes.small,
             modifier = Modifier.fillMaxWidth()
@@ -97,10 +122,9 @@ private fun BodyDetaildataSiswa(
         if (deleteConfirmationRequired) {
             DeleteConfirmationDialog(
                 onDeleteConfirm = {
-                    deleteConfirmationRequire3d = false
+                    deleteConfirmationRequired = false
                     onDelete()
                 },
-
                 onDeleteCancel = { deleteConfirmationRequired = false },
                 modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_medium))
             )
@@ -110,10 +134,12 @@ private fun BodyDetaildataSiswa(
 
 @Composable
 fun DetailDataSiswa(
-    siswa: DataSiswa, modifier: Modifier = Modifier
+    siswa: DataSiswa,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier, colors = CardDefaults.cardColors(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
@@ -129,8 +155,17 @@ fun DetailDataSiswa(
                 itemDetail = siswa.nama,
                 modifier = Modifier.padding(
                     horizontal = dimensionResource(
-                        id = R.dimen
-                            .padding_medium
+                        id = R.dimen.padding_medium
+                    )
+                )
+            )
+
+            BarisDetailData(
+                labelResID = R.string.alamat1,
+                itemDetail = siswa.alamat,
+                modifier = Modifier.padding(
+                    horizontal = dimensionResource(
+                        id = R.dimen.padding_medium
                     )
                 )
             )
@@ -140,19 +175,7 @@ fun DetailDataSiswa(
                 itemDetail = siswa.telpon,
                 modifier = Modifier.padding(
                     horizontal = dimensionResource(
-                        id = R.dimen
-                            .padding_medium
-                    )
-                )
-            )
-
-            BarisDetailData(
-                labelResID = R.string.telpon1,
-                itemDetail = siswa.telpon,
-                modifier = Modifier.padding(
-                    horizontal = dimensionResource(
-                        id = R.dimen
-                            .padding_medium
+                        id = R.dimen.padding_medium
                     )
                 )
             )
@@ -162,7 +185,9 @@ fun DetailDataSiswa(
 
 @Composable
 private fun BarisDetailData(
-    @StringRes labelResID: Int, itemDetail: String, modifier: Modifier = Modifier
+    @StringRes labelResID: Int,
+    itemDetail: String,
+    modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier) {
         Text(stringResource(labelResID))
@@ -176,18 +201,21 @@ private fun DeleteConfirmationDialog(
     onDeleteConfirm: () -> Unit,
     onDeleteCancel: () -> Unit,
     modifier: Modifier = Modifier
-) { AlertDialog(onDismissRequest = { /* Do nothing */ },
-    title = { Text(stringResource(R.string.attention)) },
-    text = { Text(stringResource(R.string.tanya)) },
-    modifier = modifier,
-    dismissButton = {
-        TextButton(onClick = onDeleteCancel) {
-            Text(stringResource(R.string.no))
+) {
+    AlertDialog(
+        onDismissRequest = { /* Do nothing */ },
+        title = { Text(stringResource(R.string.attention)) },
+        text = { Text(stringResource(R.string.tanya)) },
+        modifier = modifier,
+        dismissButton = {
+            TextButton(onClick = onDeleteCancel) {
+                Text(stringResource(R.string.no))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDeleteConfirm) {
+                Text(stringResource(R.string.yes))
+            }
         }
-    },
-    confirmButton = {
-        TextButton(onClick = onDeleteConfirm) {
-            Text(stringResource(R.string.yes))
-        }
-    })
+    )
 }
