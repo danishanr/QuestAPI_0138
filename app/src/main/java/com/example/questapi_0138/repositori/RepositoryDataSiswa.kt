@@ -1,5 +1,6 @@
 package com.example.questapi_0138.repositori
 
+import com.example.mydatasiswa.apiservice.ServiceApiSiswa
 import com.example.questapi_0138.apiservice.ServiceApiSiswa
 import com.example.questapi_0138.modeldata.DataSiswa
 import retrofit2.Response
@@ -7,6 +8,12 @@ import retrofit2.Response
 interface RepositoryDataSiswa {
     suspend fun getDataSiswa(): List<DataSiswa>
     suspend fun postDataSiswa(dataSiswa: DataSiswa): Response<Void>
+
+    suspend fun getSatuSiswa(id:Int) : DataSiswa)
+
+    suspend fun editSatuSiswa(id:Int,dataSiswa: DataSiswa): retrofit2.Response<void>
+
+    suspend fun hapusSatuSiswa(id:Int):retrofit2.Response<void>
 }
 
 class JaringanRepositoryDataSiswa(
